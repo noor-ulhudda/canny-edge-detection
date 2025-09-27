@@ -11,7 +11,5 @@ def main():
     Gx, Gy, scale = calculate_gradient(sigma, T)
     print("1st step done")
 
-   
-
 if __name__ == "__main__":
     main()

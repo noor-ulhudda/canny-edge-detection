@@ -19,5 +19,7 @@ def calculate_gradient(sigma, T):
     scale = 255
     Gx = np.round(Gx * scale).astype(np.int32)
     Gy = np.round(Gy * scale).astype(np.int32)
-
+    print("Gx",Gx)
+    print("Gy",Gy)
+    print("scale",scale)
     return Gx, Gy, scale
