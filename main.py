@@ -1,5 +1,7 @@
 from step1_masks import calculate_gradient
 from step2_convolution import process_images
+from step3_magnitude import process_magnitude
+
 #bsai23048
 #noorulhuda
 #assignment2
@@ -12,5 +14,8 @@ def main():
     print("1st step done")
     #process_images("images", "output", Gx, Gy)
     #print("2nd step done")
+      # Step 3
+    process_magnitude("images", "output", scale)
+    print("3rd step done")
 if __name__ == "__main__":
     main()
