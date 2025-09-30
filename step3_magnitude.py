@@ -3,15 +3,15 @@ from PIL import Image
 import os
 
 def compute_magnitude(fx, fy, scale):
-    # Compute gradient magnitude
+    # Compute gradient magnitude (use raw values if possible)
     M = np.sqrt(fx.astype(np.float64)**2 + fy.astype(np.float64)**2)
 
     # Scale down by the same factor used in masks
     M = M / scale
 
-    # Normalize to [0, 255] for saving
+    # Normalize to [0, 255]
     M_min, M_max = M.min(), M.max()
-    if M_max > M_min:  # avoid divide by zero
+    if M_max > M_min:
         M = (M - M_min) / (M_max - M_min) * 255
     else:
         M = np.zeros_like(M)
@@ -28,8 +28,13 @@ def process_magnitude(img_dir, out_dir, scale):
             fy_path = os.path.join(out_dir, file.replace("_fx.png", "_fy.png"))
 
             if os.path.exists(fy_path):
-                fx = np.array(Image.open(fx_path).convert("L"))
-                fy = np.array(Image.open(fy_path).convert("L"))
+                # Load as float instead of uint8 to avoid losing precision
+                fx = np.array(Image.open(fx_path).convert("L"), dtype=np.float64)
+                fy = np.array(Image.open(fy_path).convert("L"), dtype=np.float64)
+
+                # Shift them back to [-1, 1] range since they were saved grey-centered
+                fx = (fx - 128) / 127
+                fy = (fy - 128) / 127
 
                 M = compute_magnitude(fx, fy, scale)
 
