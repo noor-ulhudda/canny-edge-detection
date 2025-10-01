@@ -22,7 +22,7 @@ def apply_masks(img_array, Gx, Gy):
     fy = convolve2d(img_array, Gy)
     return fx, fy
 
-def process_images(img_dir, out_dir, Gx, Gy):
+def process_images(img_dir, out_dir, Gx, Gy, sigma):
     if not os.path.exists(out_dir):
         os.makedirs(out_dir)
 
@@ -37,5 +37,7 @@ def process_images(img_dir, out_dir, Gx, Gy):
             fx_img = Image.fromarray(np.uint8(np.clip(fx, 0, 255)))
             fy_img = Image.fromarray(np.uint8(np.clip(fy, 0, 255)))
 
-            fx_img.save(os.path.join(out_dir, f"{os.path.splitext(file)[0]}_fx.png"))
-            fy_img.save(os.path.join(out_dir, f"{os.path.splitext(file)[0]}_fy.png"))
+            base_name = os.path.splitext(file)[0]
+            fx_img.save(os.path.join(out_dir, f"{base_name}_fx_{sigma}.jpg"))
+            fy_img.save(os.path.join(out_dir, f"{base_name}_fy_{sigma}.jpg"))
+

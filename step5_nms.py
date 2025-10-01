@@ -4,13 +4,13 @@ import os
 
 def quantize_direction(theta):
     q = np.zeros_like(theta, dtype=np.uint8)
-    # 0
+    # 0°
     q[((theta >= 0) & (theta < 22.5)) | ((theta >= 157.5) & (theta < 202.5)) | ((theta >= 337.5))] = 0
-    # 1
+    # 45°
     q[((theta >= 22.5) & (theta < 67.5)) | ((theta >= 202.5) & (theta < 247.5))] = 1
-    # 2
+    # 90°
     q[((theta >= 67.5) & (theta < 112.5)) | ((theta >= 247.5) & (theta < 292.5))] = 2
-    # 3
+    # 135°
     q[((theta >= 112.5) & (theta < 157.5)) | ((theta >= 292.5) & (theta < 337.5))] = 3
     return q
 
@@ -23,26 +23,25 @@ def non_max_suppression(M, theta_q):
             angle = theta_q[i, j]
             val = M[i, j]
 
-            if angle == 0:
+            if angle == 0:  # horizontal edge
                 if val >= M[i, j-1] and val >= M[i, j+1]:
                     Z[i, j] = val
-            elif angle == 1:
+            elif angle == 1:  # 45°
                 if val >= M[i-1, j+1] and val >= M[i+1, j-1]:
                     Z[i, j] = val
-            elif angle == 2:
+            elif angle == 2:  # vertical edge
                 if val >= M[i-1, j] and val >= M[i+1, j]:
                     Z[i, j] = val
-            elif angle == 3:
+            elif angle == 3:  # 135°
                 if val >= M[i-1, j-1] and val >= M[i+1, j+1]:
                     Z[i, j] = val
     return Z
 
-def process_nms(img_dir, out_dir):
+def process_nms(out_dir, sigma):
     for file in os.listdir(out_dir):
-        if file.endswith("_M.png"):
+        if file.endswith(f"_magnitude_{sigma}.jpg"):
             M_path = os.path.join(out_dir, file)
-            dir_path = M_path.replace("_M.png", "_theta.png")
-
+            dir_path = M_path.replace(f"_magnitude_{sigma}.jpg", f"_theta_{sigma}.jpg")
 
             if os.path.exists(dir_path):
                 M = np.array(Image.open(M_path).convert("L"), dtype=np.uint8)
@@ -51,5 +50,5 @@ def process_nms(img_dir, out_dir):
                 theta_q = quantize_direction(theta)
                 NMS = non_max_suppression(M, theta_q)
 
-                out_path = M_path.replace("_M.png", "_NMS.png")
+                out_path = M_path.replace(f"_magnitude_{sigma}.jpg", f"_NMS_{sigma}.jpg")
                 Image.fromarray(NMS).save(out_path)

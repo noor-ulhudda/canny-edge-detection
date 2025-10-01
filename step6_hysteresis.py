@@ -1,4 +1,3 @@
-# step6_hysteresis.py
 import numpy as np
 from PIL import Image
 import os
@@ -33,18 +32,26 @@ def hysteresis_thresholding(img, Th, Tl):
             if res[i, j] == strong:
                 follow_edges(i, j)
 
-    # Remove leftover weak pixels
+    
     res[res != strong] = 0
 
     return res
 
-def process_hysteresis(out_dir, Th, Tl):
+def process_hysteresis(out_dir, sigma, Th, Tl, run_id=None):
     for file in os.listdir(out_dir):
-        if file.endswith("_NMS.png"):
+        if file.endswith(f"_NMS_{sigma}.jpg"):
             nms_path = os.path.join(out_dir, file)
             NMS = np.array(Image.open(nms_path).convert("L"))
 
             final = hysteresis_thresholding(NMS, Th, Tl)
 
+            base_name = file.replace(f"_NMS_{sigma}.jpg", "")
+            
+            
+            if run_id is not None:
+                save_name = f"{base_name}_final_{sigma}_Th{Th}_Tl{Tl}_{run_id}.jpg"
+            else:
+                save_name = f"{base_name}_final_{sigma}.jpg"
+
             final_img = Image.fromarray(final)
-            final_img.save(os.path.join(out_dir, file.replace("_NMS.png", f"_Final_{Th}_{Tl}.png")))
+            final_img.save(os.path.join(out_dir, save_name))

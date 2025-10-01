@@ -18,14 +18,15 @@ def compute_magnitude(fx, fy, scale):
 
     return M.astype(np.uint8)
 
-def process_magnitude(img_dir, out_dir, scale):
+def process_magnitude(out_dir, sigma, scale):
     if not os.path.exists(out_dir):
         os.makedirs(out_dir)
 
+    # Loop over all fx files
     for file in os.listdir(out_dir):
-        if file.endswith("_fx.png"):
+        if file.endswith(f"_fx_{sigma}.jpg"):
             fx_path = os.path.join(out_dir, file)
-            fy_path = os.path.join(out_dir, file.replace("_fx.png", "_fy.png"))
+            fy_path = fx_path.replace(f"_fx_{sigma}.jpg", f"_fy_{sigma}.jpg")
 
             if os.path.exists(fy_path):
                 fx = np.array(Image.open(fx_path).convert("L"))
@@ -33,5 +34,8 @@ def process_magnitude(img_dir, out_dir, scale):
 
                 M = compute_magnitude(fx, fy, scale)
 
+                base_name = file.replace(f"_fx_{sigma}.jpg", "")
+                mag_name = f"{base_name}_magnitude_{sigma}.jpg"
+
                 M_img = Image.fromarray(M)
-                M_img.save(os.path.join(out_dir, file.replace("_fx.png", "_M.png")))
+                M_img.save(os.path.join(out_dir, mag_name))
